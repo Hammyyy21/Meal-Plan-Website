@@ -194,7 +194,11 @@
 
     saveBtn.addEventListener("click", async () => {
         const name = $("inventoryItemName").value.trim();
-        if (!name) { $("inventoryItemName").focus(); return; }
+        if (!name) {
+        showError("Please enter an item name.");
+        $("inventoryItemName").focus();
+        return;
+    }
         const qty = Number($("inventoryQuantity").value);
         if (!(qty > 0)) { showError("Quantity must be greater than 0."); return; }
         saveBtn.disabled = true;

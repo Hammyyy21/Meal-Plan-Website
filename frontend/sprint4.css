@@ -156,7 +156,7 @@
 .mm-select-btn:focus-visible,.mm-select-btn.open{outline:0;border-color:var(--primary,#315f45);box-shadow:var(--s4-ring)}
 .mm-select-btn.open svg{transform:rotate(180deg)}
 .mm-select-btn:disabled{opacity:.5;cursor:not-allowed}
-.mm-select-panel{position:fixed;z-index:4000;background:var(--white,#fff);border:1px solid var(--border,#dfe5e1);border-radius:11px;box-shadow:0 14px 36px rgba(23,32,26,.16);padding:5px;overflow-y:auto;font-size:13px}
+.mm-select-panel{position:fixed;z-index:20000;background:var(--white,#fff);border:1px solid var(--border,#dfe5e1);border-radius:11px;box-shadow:0 14px 36px rgba(23,32,26,.16);padding:5px;overflow-y:auto;font-size:13px}
 .mm-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 11px;border-radius:7px;cursor:pointer;color:var(--text-dark,#17201a);white-space:nowrap}
 .mm-opt:hover{background:var(--primary-light,#e9f2ec)}
 .mm-opt.sel{background:var(--primary-light,#e9f2ec);color:var(--primary-dark,#244b35);font-weight:650}

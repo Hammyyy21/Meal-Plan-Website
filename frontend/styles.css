@@ -6769,3 +6769,18 @@ body.dark-mode .mobile-menu-toggle { background: var(--primary, #315f45) !import
     font-size: 12px;
     font-weight: 600;
 }
+
+/* Inventory native controls fix */
+.inventory-modal {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+.inventory-modal select {
+    -webkit-appearance: menulist !important;
+    appearance: auto !important;
+    pointer-events: auto !important;
+    cursor: pointer;
+}
+.inventory-modal input {
+    pointer-events: auto !important;
+}

@@ -9,3 +9,4 @@ django_backend/.env
 .venv/
 __pycache__/
 .env
+venv/

@@ -459,9 +459,11 @@ def inventory_add(body: InventoryIn, user=Depends(current_user), conn=Depends(db
         row = cur.fetchone()
         if row:
             ingredient_id = row["ingredient_id"]
+            # the food already exists (maybe saved earlier with another category): keep the category the user just picked
+            cur.execute("UPDATE ingredients SET category=%s WHERE ingredient_id=%s", (body.category, ingredient_id))
         else:
             cur.execute("""INSERT INTO ingredients (name, default_unit, category) VALUES (%s,%s,%s)
-                           ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+                           ON CONFLICT (name) DO UPDATE SET category = EXCLUDED.category
                            RETURNING ingredient_id""", (name, body.unit.strip(), body.category))
             ingredient_id = cur.fetchone()["ingredient_id"]
         # same food added twice -> quantities add up instead of erroring on the UNIQUE(user, ingredient) rule

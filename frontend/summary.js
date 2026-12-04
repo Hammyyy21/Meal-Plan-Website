@@ -45,6 +45,9 @@
     const dt = $("nutDate");
     async function load(){
       const iso = MM.iso(day); dt.value = iso;
+      const diff = Math.round((MM.parse(iso) - MM.parse(MM.iso(new Date()))) / 86400000);
+      $("nutLabel").textContent = diff === 0 ? "TODAY" : diff === -1 ? "YESTERDAY" : diff === 1 ? "TOMORROW" : "DAY";
+      $("nutTitle").textContent = day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
       try {
         const [s, w, ent] = await Promise.all([MM.api("/api/summary?date="+iso), MM.api("/api/water?date="+iso), MM.api("/api/calendar?start="+iso+"&end="+iso)]);
         $("nutMsg").innerHTML = "";
@@ -72,6 +75,9 @@
     $("nutNext").onclick = () => { day = MM.addDays(day,1); load(); };
     $("nutToday").onclick = () => { day = new Date(); load(); };
     dt.onchange = () => { if (dt.value){ day = MM.parse(dt.value); load(); } };
+    dt.oninput = dt.onchange;
+    // some browsers only open the calendar from its little icon, so open it on any click
+    dt.onclick = () => { try { dt.showPicker(); } catch (e) {} };
     load();
   }
   page === "dash" ? dash() : nut();

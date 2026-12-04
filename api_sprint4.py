@@ -87,6 +87,7 @@ class InventoryPatch(BaseModel):
     quantity: Decimal | None = Field(default=None, ge=0, le=100000)
     unit: str | None = Field(default=None, min_length=1, max_length=20)
     expiration_date: date | None = None
+    category: str | None = Field(default=None, pattern="^(produce|protein|dairy|grains|other)$")
 
 
 class OrderIn(BaseModel):
@@ -593,7 +594,7 @@ def build_router(current_user, db):
         changes = body.model_dump(exclude_unset=True)
         if not changes:
             raise HTTPException(400, "Nothing to update")
-        for required in ("quantity", "unit"):
+        for required in ("quantity", "unit", "category"):
             if required in changes and changes[required] is None:
                 raise HTTPException(400, f"{required} cannot be empty")
         sets, params = [], []
@@ -602,10 +603,15 @@ def build_router(current_user, db):
                 sets.append(f"{col}=%s")
                 params.append(changes[col].strip() if col == "unit" else changes[col])
         with conn.cursor() as cur:
-            cur.execute("UPDATE inventory_items SET " + ", ".join(sets) + ", updated_at=NOW() "
-                        "WHERE item_id=%s AND user_id=%s RETURNING item_id", params + [item_id, user["user_id"]])
-            if not cur.fetchone():
+            # "updated_at=NOW()" alone still finds the row when only the category changed
+            cur.execute("UPDATE inventory_items SET " + "".join(s + ", " for s in sets) + "updated_at=NOW() "
+                        "WHERE item_id=%s AND user_id=%s RETURNING ingredient_id", params + [item_id, user["user_id"]])
+            row = cur.fetchone()
+            if not row:
                 raise HTTPException(404, "Item not found")
+            if "category" in changes:   # the category belongs to the food (ingredients), not the pantry row
+                cur.execute("UPDATE ingredients SET category=%s WHERE ingredient_id=%s",
+                            (changes["category"], row["ingredient_id"]))
         conn.commit()
         return {"ok": True}
 

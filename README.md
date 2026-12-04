@@ -2,6 +2,10 @@
 
 A full-stack web application that brings meal planning, recipe discovery, pantry tracking, budgeting, goal tracking and nutrition reporting into one place. Built for the **Software Engineering** course at Georgia State University (Fall 2026, Group 5).
 
+## Final Project Video Demonstration
+
+[**▶ Watch the Meal Plan Tracker – Final Project Demonstration (Google Drive)**](https://drive.google.com/file/d/1KhgnkcYQcYee_1qakz39XYNybDe60EO5/view?usp=sharing)
+
 ## Overview
 
 People juggle food-related tasks across calendars, recipe sites, spreadsheets and shopping apps, which leads to forgotten ingredients, unbalanced nutrition, food waste and overspending. MealMate AI combines these tasks in a single platform and adds an AI chatbot and personalized recommendations to help users meet their nutrition and budget goals.

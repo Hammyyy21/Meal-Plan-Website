@@ -77,7 +77,7 @@
         statusCell.append(el("span", "status-tag " + st.cls, st.label));
         const edit = el("button", "more-btn", "✎");
         edit.type = "button";
-        edit.title = "Edit quantity or expiration";
+        edit.title = "Edit item";
         edit.setAttribute("aria-label", "Edit " + item.name);
         edit.addEventListener("click", () => editItem(item));
         statusCell.append(edit);
@@ -97,19 +97,7 @@
     }
 
     function editItem(item) {
-        const m = MM.modal('<h2>Edit ' + MM.esc(item.name) + '</h2><div class="s4-sub">Changes are saved to your pantry.</div>' +
-            '<div class="s4-row"><label class="s4-field">Quantity<input id="eiQty" type="number" min="0" step="0.01" value="' + Number(item.quantity) + '"></label>' +
-            '<label class="s4-field">Unit<input id="eiUnit" maxlength="20" value="' + MM.esc(item.unit) + '"></label>' +
-            '<label class="s4-field">Expires<input id="eiExp" type="date" value="' + (item.expiration_date || "") + '"></label></div>' +
-            '<div class="s4-err" id="eiErr"></div><button class="s4-btn" id="eiGo">Save</button>');
-        m.querySelector("#eiGo").onclick = async () => {
-            const body = { quantity: Number(m.querySelector("#eiQty").value), unit: m.querySelector("#eiUnit").value.trim() };
-            const ex = m.querySelector("#eiExp").value; if (ex) body.expiration_date = ex;
-            try {
-                await api("/api/inventory/" + item.item_id, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-                m.close(); await refresh();
-            } catch (e) { m.querySelector("#eiErr").textContent = e.message; }
-        };
+        openForm(item);
     }
 
     let activeCategory = "all";
@@ -170,10 +158,46 @@
     const saveBtn = $("saveInventoryItem");
     let errorBox = null;
 
-    $("addInventoryBtn").addEventListener("click", () => {
+    // One form for both adding and editing. editing = the item being edited, or null when adding.
+    let editing = null;
+
+    function openForm(item) {
+        editing = item || null;
+        showError("");
+        const nameBox = $("inventoryItemName");
+        if (editing) {
+            $("inventoryModalTitle").textContent = "Edit inventory item";
+            $("inventoryModalSub").textContent = "Update this item in your pantry.";
+            saveBtn.textContent = "Save changes";
+            nameBox.value = editing.name;
+            nameBox.disabled = true;            // the name links to the food; delete and re-add to rename
+            nameBox.title = "To rename an item, delete it and add it again.";
+            const cat = ["produce", "protein", "dairy", "grains"].includes(editing.category) ? editing.category : "other";
+            $("inventoryCategory").value = cat;
+            $("inventoryQuantity").value = Number(editing.quantity);
+            const unitBox = $("inventoryUnit");
+            if (![...unitBox.options].some((o) => o.value === editing.unit)) {
+                unitBox.append(new Option(editing.unit, editing.unit));   // keep units such as "gallon" that are not in the list
+            }
+            unitBox.value = editing.unit;
+            $("inventoryExpiration").value = editing.expiration_date || "";
+        } else {
+            $("inventoryModalTitle").textContent = "Add inventory item";
+            $("inventoryModalSub").textContent = "Add food to your kitchen inventory.";
+            saveBtn.textContent = "Add to inventory";
+            nameBox.disabled = false;
+            nameBox.title = "";
+            nameBox.value = "";
+            $("inventoryCategory").value = "produce";
+            $("inventoryQuantity").value = "1";
+            $("inventoryUnit").value = "items";
+            $("inventoryExpiration").value = "";
+        }
         modal.classList.add("show");
-        $("inventoryItemName").focus();
-    });
+        (editing ? $("inventoryQuantity") : nameBox).focus();
+    }
+
+    $("addInventoryBtn").addEventListener("click", () => openForm(null));
     $("closeInventoryModal").addEventListener("click", () => modal.classList.remove("show"));
     modal.addEventListener("click", (event) => {
         if (event.target === modal) modal.classList.remove("show");
@@ -200,10 +224,29 @@
         return;
     }
         const qty = Number($("inventoryQuantity").value);
-        if (!(qty > 0)) { showError("Quantity must be greater than 0."); return; }
+        if (editing ? !(qty >= 0) : !(qty > 0)) {
+            showError(editing ? "Quantity cannot be negative." : "Quantity must be greater than 0.");
+            return;
+        }
         saveBtn.disabled = true;
         showError("");
         try {
+            if (editing) {
+                await api("/api/inventory/" + editing.item_id, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        category: $("inventoryCategory").value,
+                        quantity: qty,
+                        unit: $("inventoryUnit").value,
+                        expiration_date: $("inventoryExpiration").value || null
+                    })
+                });
+                modal.classList.remove("show");
+                editing = null;
+                await refresh();
+                return;
+            }
             await api("/api/inventory", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },

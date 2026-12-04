@@ -99,13 +99,24 @@
                 <h1>Nutrition tracker</h1>
                 <p class="topbar-subtitle">Calories and macros from the meals you marked as eaten.</p>
             </div>
-            <div class="s4-row">
-                <button class="week-arrow" id="nutPrev" aria-label="Previous day">←</button>
-                <input type="date" id="nutDate" aria-label="Date">
-                <button class="week-arrow" id="nutNext" aria-label="Next day">→</button>
-                <button class="today-btn" id="nutToday">Today</button>
-            </div>
         </header>
+
+        <!-- DATE CONTROLS (same look as the calendar's week bar) -->
+        <section class="week-toolbar">
+            <div class="week-navigation">
+                <button class="week-arrow" id="nutPrev" aria-label="Previous day">←</button>
+                <div><span class="week-label" id="nutLabel">TODAY</span><h2 id="nutTitle"></h2></div>
+                <button class="week-arrow" id="nutNext" aria-label="Next day">→</button>
+            </div>
+            <div class="s4-row">
+                <button class="today-btn" id="nutToday">Today</button>
+                <!-- the real date box sits invisibly on top of this button, so clicking it opens the calendar in every browser -->
+                <label class="s4-btn ghost" id="nutPick" style="position:relative;overflow:hidden;cursor:pointer">Pick a date
+                    <input type="date" id="nutDate" aria-label="Pick a date"
+                           style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">
+                </label>
+            </div>
+        </section>
 
         <div id="nutMsg"></div>
         <div class="s4-card"><h3>Calories</h3><div class="s4-bar" id="nutCalBar"><i style="width:0"></i></div><p id="nutCalText"></p></div>
@@ -126,7 +137,7 @@
 
 <script src="script.js"></script>
 <script src="common.js"></script>
-<script src="summary.js"></script>
+<script src="summary.js?v=3"></script>
 
 <script src="mobile.js" defer></script>
 </body>
